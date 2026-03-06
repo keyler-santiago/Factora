@@ -1,0 +1,104 @@
+{% extends 'report.html' %}
+{% load static %}
+{% block assets_report %}
+    <link href="{% static 'lib/select2-4.0.13/css/select2.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'lib/select2-4.0.13/css/select2-bootstrap4.min.css' %}" rel="stylesheet"/>
+    <script src="{% static 'lib/select2-4.0.13/js/select2.min.js' %}"></script>
+    <script src="{% static 'lib/select2-4.0.13/js/i18n/es.js' %}"></script>
+    <script src="{% static 'lib/highcharts-9.1.1/highcharts.js' %}" type="text/javascript"></script>
+    <script src="{% static 'lib/highcharts-9.1.1/highcharts-3d.js' %}" type="text/javascript"></script>
+    <script src="{% static 'lib/highcharts-9.1.1/modules/exporting.js' %}" type="text/javascript"></script>
+    <script src="{% static 'lib/highcharts-9.1.1/modules/data.js' %}" type="text/javascript"></script>
+    <script src="{% static 'lib/highcharts-9.1.1/modules/drilldown.js' %}" type="text/javascript"></script>
+    <script src="{% static 'billing_report/js/report.js' %}" type="text/javascript"></script>
+{% endblock %}
+
+{% block content_report %}
+    <div class="row">
+        <div class="col-lg-6 col-md-12">
+            <div class="form-group">
+                <label>{{ form.date_range.label }}:</label>
+                <div class="input-group mb-3">
+                    {{ form.date_range }}
+                    <div class="input-group-append">
+                        <button class="btn btn-primary btnSearch" type="button">
+                            <i class="fas fa-calendar-check"></i> Ver todas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-12">
+            <div class="form-group">
+                <label>{{ form.employee.label }}:</label>
+                {{ form.employee }}
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-4">
+            <hr>
+            <div id="container"></div>
+        </div>
+        <div class="col-lg-4">
+            <hr>
+            <div id="container_payments"></div>
+        </div>
+        <div class="col-lg-4">
+            <hr>
+            <div id="container_movements_in"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg">
+            <hr>
+            <div id="container_credit_sales"></div>
+        </div>
+        <div class="col-lg">
+            <hr>
+            <div id="container_expenses"></div>
+        </div>
+        <div class="col-lg">
+            <hr>
+            <div id="container_movements_out"></div>
+        </div>
+        <div class="col-lg">
+            <hr>
+            <div id="container_returns"></div>
+        </div>
+        <div class="col-lg">
+            <hr>
+            <div id="container_discounts"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-6">
+            <hr>
+            <div id="container_cash"></div>
+        </div>
+        <div class="col-lg-6">
+            <hr>
+            <div id="container_profit"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <hr>
+            <table class="table table-bordered table-sm" id="tblReport" style="width:100%;">
+                <thead>
+                <tr>
+                    <th style="width: 10%;">Nro. Ticket</th>
+                    <th style="width: 25%;">Cliente</th>
+                    <th style="width: 15%;">Fecha de registro</th>
+                    <th style="width: 10%;">Forma de pago</th>
+                    <th style="width: 10%;">Subtotal</th>
+                    <th style="width: 10%;">Descuento</th>
+                    <th style="width: 10%;">IVA</th>
+                    <th style="width: 10%;">Total</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

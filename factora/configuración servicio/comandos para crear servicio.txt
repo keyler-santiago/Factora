@@ -1,0 +1,7 @@
+1. C:\Windows\nssm.exe install DjangoFactora "C:\Users\Sistemas\Documents\factora\.venv\Scripts\Python.exe" "C:\Users\Sistemas\Documents\factora\manage.py runserver 0.0.0.0:8000 --noreload"
+
+2. C:\Windows\nssm.exe set DjangoFactora AppDirectory "C:\Users\Sistemas\Documents\factora"
+
+3. C:\Windows\nssm.exe set DjangoFactora AppExit Default Restart
+
+4. net start DjangoFactora

@@ -1,0 +1,190 @@
+{% load static %}
+{% load l10n %}
+{% load numfmt %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{% static 'lib/bootstrap-4.6.0/css/bootstrap.min.css' %}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        @page {
+            width: 58mm;
+            height: {{ height }}px;
+            margin: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 0;
+            margin: 0;
+            font-size: 6px;
+            color: black !important;
+            min-height: 100%;
+        }
+
+        .content {
+            width: 58mm;
+            padding: 10px;
+        }
+
+        .head-name {
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0;
+            text-align: center;
+        }
+
+        .head-voucher-number {
+            font-size: 10px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 0;
+            font-weight: bold;
+        }
+
+        .head-details {
+            margin-top: 0;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .head-data {
+            text-align: left;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .table {
+            color: black;
+        }
+
+        #details thead tr th {
+            border-bottom: 1px outset black;
+        }
+
+        .table td, .table th {
+            padding: 0;
+            color: black;
+            font-size: 5px;
+            text-transform: uppercase;
+        }
+
+        .img-logo {
+            margin-top: 5px;
+            width: 20px;
+            height: 20px;
+            margin-bottom: 5px;
+        }
+
+        .terms {
+            text-align: center;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+<div class="content">
+    <img alt="" src="{{ object.company.base64_image }}" class="img-fluid d-block mx-auto img-logo">
+    <h1 class="head-name">{{ object.company.name|upper }}</h1>
+    <p class="text-center head-details">
+        NIT: {{ object.company.ruc }}<br>
+        Dirección: {{ object.company.address }}<br>
+        Celular: {{ object.company.mobile }}
+    </p>
+    <p class="text-center head-voucher-number">TICKET N° {{ object.receipt_number_full }}</p>
+    <p class="head-data">
+        <b>Cliente:</b> {{ object.customer.user.names }}<br>
+        <b>Número de cédula:</b> {{ object.customer.dni }}<br>
+        <b>Forma de pago:</b> {{ object.get_payment_type_display }}<br>
+        <b>Fecha y hora:</b> {{ object.date_joined|date:"Y-m-d" }} {{ object.time_joined|date:"H:i" }}<br>
+        <b>Cajero:</b> {{ object.employee.get_full_name|default:object.employee.username }}
+    </p>
+    <table class="table table-borderless table-sm" id="details" style="margin-bottom: 0">
+        <thead>
+        <tr>
+            <th style="width: 15%;">Cantidad</th>
+            <th style="width: 40%;">Descripción</th>
+            <th style="width: 15%;">P./Unitario</th>
+            <th style="width: 15%;">Dscto</th>
+            <th style="width: 15%;" class="text-right">Subtotal</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for detail in object.invoicedetail_set.all %}
+            <tr>
+                <td>{{ detail.quantity|fmt_qty }}</td>
+                <td>{{ detail.product.name }}</td>
+                <td>{{ detail.price|fmt_num:0 }}</td>
+                <td>{{ detail.total_discount|fmt_num:0 }}</td>
+                <td class="text-right">{{ detail.total_amount|fmt_num:0 }}</td>
+            </tr>
+        {% endfor %}
+        <tr>
+            <td style="padding: 0;"></td>
+            <td style="padding: 0;"></td>
+            <td style="padding: 0; border-top: 1px outset black;"></td>
+            <td style="padding: 0; border-top: 1px outset black;"></td>
+            <td style="padding: 0; border-top: 1px outset black;"></td>
+        </tr>
+        </tbody>
+    </table>
+    <table class="table table-borderless table-sm text-uppercase">
+        <thead>
+        <tr>
+            <th style="width: 80%;"></th>
+            <th style="width: 20%;"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td class="float-right font-weight-bold">Subtotal sin impuestos</td>
+            <td class="text-right">{{ object.subtotal_without_tax|fmt_num:0 }}</td>
+        </tr>
+        <tr>
+            <td class="float-right font-weight-bold">Descuentos</td>
+            <td class="text-right">{{ object.total_discount|fmt_num:0 }}</td>
+        </tr>
+        <tr>
+            <td class="float-right font-weight-bold">Subtotal con impuestos</td>
+            <td class="text-right">{{ object.subtotal_with_tax|fmt_num:0 }}</td>
+        </tr>
+        <tr>
+            <td class="float-right font-weight-bold">Subtotal 0%</td>
+            <td class="text-right">{{ object.subtotal_without_tax|fmt_num:0 }}</td>
+        </tr>
+        <tr>
+            <td class="float-right font-weight-bold">Total IVA</td>
+            <td class="text-right">{{ object.total_tax|fmt_num:0 }}</td>
+        </tr>
+        {% if object.general_discount > 0 %}
+        <tr>
+            <td class="float-right font-weight-bold">Descuento General</td>
+            <td class="text-right">{{ object.general_discount|fmt_num:0 }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td class="float-right font-weight-bold">Total</td>
+            <td class="text-right">{{ object.total_amount|fmt_num:0 }}</td>
+        </tr>
+        <tr>
+            <td class="float-right font-weight-bold">Efectivo recibido</td>
+            <td class="text-right">{{ object.cash|fmt_num:0 }}</td>
+        </tr>
+        <tr>
+            <td class="float-right font-weight-bold">Cambio</td>
+            <td class="text-right">{{ object.change|fmt_num:0 }}</td>
+        </tr>
+        </tbody>
+    </table>
+    <p style="font-family: monospace; font-weight: bolder;" class="terms">
+        Para cambios o reclamos presente el Ticket de Venta
+        <br>
+        SOFTWARE Factora POS 320 889 5214, 315 330 8372
+    </p>
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% extends 'form.html' %}
+{% load static %}
+{% block assets_form %}
+<script type="application/javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        var btnTestScale = document.getElementById('btnTestScale');
+        var status = document.getElementById('scaleConfigStatus');
+        var weightSpan = document.getElementById('scaleConfigWeight');
+        var frm = document.getElementById('frmForm');
+        if (!btnTestScale || !status || !weightSpan) {
+            // continue, as form submission binding may still be needed
+        }
+        btnTestScale.addEventListener('click', async function () {
+            if (!('serial' in navigator)) {
+                status.textContent = 'Este navegador no soporta conexión directa con balanza.';
+                return;
+            }
+            try {
+                status.textContent = 'Conectando con la balanza...';
+                var baudRateInput = document.getElementById('id_baud_rate');
+                var baudRate = parseInt(baudRateInput && baudRateInput.value ? baudRateInput.value : '9600') || 9600;
+                var port = await navigator.serial.requestPort();
+                await port.open({baudRate: baudRate});
+                var textDecoder = new TextDecoderStream();
+                port.readable.pipeTo(textDecoder.writable);
+                var reader = textDecoder.readable.getReader();
+                status.textContent = 'Leyendo peso, coloca un producto en la balanza.';
+                var result = await reader.read();
+                if (!result.done && result.value) {
+                    var match = result.value.match(/(\d+([.,]\d+)?)/);
+                    if (match) {
+                        var weight = parseFloat(match[1].replace(',', '.'));
+                        if (!isNaN(weight)) {
+                            weightSpan.textContent = weight.toString();
+                            status.textContent = 'Lectura realizada correctamente.';
+                        } else {
+                            status.textContent = 'No se pudo interpretar el peso recibido.';
+                        }
+                    } else {
+                        status.textContent = 'No se detectó un valor numérico en los datos recibidos.';
+                    }
+                }
+                await reader.cancel();
+                await port.close();
+            } catch (e) {
+                console.error(e);
+                status.textContent = 'Error al conectar o leer la balanza.';
+            }
+        });
+
+        if (frm) {
+            frm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var args = {
+                    'params': new FormData(frm),
+                    'form': frm
+                };
+                submit_with_formdata(args);
+            });
+        }
+    });
+</script>
+{% endblock %}
+
+{% block box_footer %}
+<div class="card-footer d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+    <div class="mb-3 mb-md-0">
+        <button type="submit" class="btn btn-primary btn-flat">
+            <i class="fas fa-save"></i> Guardar registro
+        </button>
+        <a href="{{ list_url }}" class="btn btn-danger btn-flat">
+            <i class="fas fa-times"></i> Cancelar
+        </a>
+    </div>
+    <div class="text-left text-md-right">
+        <button type="button" class="btn btn-info btn-sm mb-1" id="btnTestScale">Probar balanza</button>
+        <div>
+            <small id="scaleConfigStatus" class="form-text text-muted"></small>
+        </div>
+        <div class="mt-1">
+            <span>Peso leído: </span><strong id="scaleConfigWeight">-</strong>
+        </div>
+    </div>
+</div>
+{% endblock %}
